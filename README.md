@@ -1,77 +1,81 @@
-# eynman Evaluator
+# Feynman Evaluator
 
-An application designed to help students master academic concepts using the **Feynman Technique**. Users explain a concept in their own words, and the AI evaluates their explanation, identifies knowledge gaps, and provides feedback to simplify the information.
+A web app that helps students check how well they really understand a concept, using the **Feynman Technique**: explain it in your own words, and an AI tutor grades the explanation, points out the mistakes, and re-explains it simply.
 
-I developed this project primarily as a personal challenge to improve my software development and backend engineering skills.
+I built it as a personal project to learn backend engineering end to end: an API, a relational database, authentication, and an LLM integration with conversational memory.
 
-## 🚀 Features
+## What it does
 
-- **Full Auth System:** Secure user registration and session-based login.
-- **Chat Management:** Create multiple independent chats and access complete session history.
-- **Conversational Memory:** The AI remembers past context within a chat to provide continuous, cumulative feedback.
-- **Smart Evaluation:** Analyzes explanations based on simplicity, clarity, and scientific accuracy.
+1. The student names a chat, picks a subject and lesson, then explains the concept in their own words.
+2. The AI returns a structured evaluation in Arabic:
+   - **Score** out of 100 for accuracy
+   - **Summary** of how well the student understood the concept
+   - **Mistakes**: the scientific errors in the explanation, if any
+   - **Fix**: a short, very simple re-explanation of the lesson
+3. The student can keep refining their explanation in the same chat. The full conversation is sent back to the model each turn, so feedback builds on what came before.
 
-## 🛠️ Tech Stack
+## Features
 
-- **Backend:** [Python](https://www.python.org/) with [FastAPI](https://fastapi.tiangolo.com/) framework.
-- **Database:** PostgreSQL (Managed on Render) for relational data storage.
-- **AI Engine:** [Upstage Solar] model accessed via the [OpenRouter] platform.
-- **Authentication:** Session-based auth using SHA-256 hashing.
-- **Frontend:** Vanilla HTML, CSS, and JavaScript (UI layouts and styling assisted by AI).
+- **Accounts:** registration and login with session cookies; passwords hashed with **bcrypt** (with a SHA-256 pre-hash to stay within bcrypt's 72-byte limit).
+- **Multiple chats:** each user can open independent chats and come back to their full history.
+- **Conversational memory:** chat history is stored in the database and replayed to the model for continuous feedback.
+- **Structured prompting:** a fixed output template keeps every evaluation consistent and easy to read.
 
-## 🧠 How It Works
+## Tech stack
 
-The system converts the ongoing chat history into an interactive conversational memory. This context is sent to the AI with every user prompt, allowing for a continuous educational dialogue rather than isolated, single-turn responses.
+| Layer | Tools |
+| --- | --- |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | SQLModel (SQLAlchemy) with PostgreSQL in production, SQLite locally |
+| AI | Upstage Solar model through the OpenRouter API (OpenAI-compatible client) |
+| Auth | Starlette session middleware, bcrypt |
+| Frontend | Jinja2 templates, vanilla HTML, CSS and JavaScript |
+| Hosting | Render (web service and managed PostgreSQL) |
 
-## 📥 Installation & Setup
+## Project structure
 
-1. **Clone the repository:**
+```
+main.py         # FastAPI routes: auth, chats, pages
+models.py       # SQLModel tables (User, Conversation, Message) and the AI client
+security.py     # password hashing and verification
+templates/      # Jinja2 pages (login, register, chat, terms, privacy)
+static/         # static assets
+```
+
+## Run it locally
+
+1. Clone the repository:
+
    ```bash
-   git clone [https://github.com/abdullahmnu/feynman-evaluator.git](https://github.com/abdullahmnu/feynman-evaluator.git)
+   git clone https://github.com/abdullahmnu/feynman-evaluator.git
    cd feynman-evaluator
+   ```
 
-    Install the required dependencies:
-    Bash
+2. Install the dependencies:
 
-    pip install -r requirements.txt
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-    Configure your environment variables (Create a .env file):
+3. Create a `.env` file:
 
-    API_KEY=your_api_key_here
-    SECRET_KEY=your_secret_key_here
+   ```env
+   API_KEY=your_openrouter_api_key
+   SECRET_KEY=any_long_random_string
+   # Optional. Without it the app uses a local SQLite file (database.db).
+   DATABASE_URL=postgresql://user:password@host:5432/dbname
+   ```
 
-    Run the development server:
-    Bash
+4. Start the server and open http://127.0.0.1:8000:
 
-    uvicorn main:app --reload
-   
+   ```bash
+   uvicorn main:app --reload
+   ```
 
-## 📝 Notes & Credits
+## Author
 
-This project focuses on providing a clean, distraction-free, and simple UI for students. AI integration is utilized to ensure a highly interactive and practical learning experience.
+Built by [Abdullah Mohamad](https://github.com/abdullahmnu), Information Systems student at King Saud University.
 
-Developed by: [abdullahmnu]
+## License
 
-# 📄 License
-
-MIT License
-
-Copyright (c) 2026 abdullahmnu
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+MIT. See [LICENSE](LICENSE).
